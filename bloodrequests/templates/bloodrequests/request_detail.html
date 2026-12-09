@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load blood_extras %}
+{% block title %}{{ blood_request.blood_group }} needed for {{ blood_request.patient_name }} · Blood Emergency Finder{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'bloodrequests:list' %}">Requests</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ blood_request.patient_name }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card shadow-sm request-card urgency-{{ blood_request.urgency }}">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h1 class="h4 mb-1">{{ blood_request.patient_name }}</h1>
+            <span class="badge {% if blood_request.is_open %}text-bg-danger{% else %}text-bg-secondary{% endif %}">{{ blood_request.get_status_display }}</span>
+            <span class="badge text-bg-light border">{{ blood_request.get_urgency_display }}</span>
+          </div>
+          <span class="{{ blood_request.blood_group|group_badge }} badge-blood-lg">{{ blood_request.blood_group }}</span>
+        </div>
+
+        <dl class="row small mb-0">
+          <dt class="col-5">Bags needed</dt><dd class="col-7">{{ blood_request.bags_needed }}</dd>
+          <dt class="col-5">Hospital</dt><dd class="col-7">{{ blood_request.hospital_name }}</dd>
+          <dt class="col-5">Area</dt><dd class="col-7">{{ blood_request.area }}</dd>
+          <dt class="col-5">Needed by</dt>
+          <dd class="col-7">
+            {{ blood_request.needed_by|date:"d M Y, h:i A" }}
+            {% if blood_request.is_overdue %}<span class="badge text-bg-dark">time passed</span>{% endif %}
+          </dd>
+          <dt class="col-5">Contact</dt>
+          <dd class="col-7">{{ blood_request.contact_name }}<br><a href="tel:{{ blood_request.contact_phone }}">{{ blood_request.contact_phone }}</a></dd>
+          <dt class="col-5">Posted</dt><dd class="col-7">{{ blood_request.created_at|timesince }} ago</dd>
+        </dl>
+
+        {% if blood_request.note %}
+          <hr><p class="mb-0">{{ blood_request.note|linebreaksbr }}</p>
+        {% endif %}
+
+        {% if blood_request.document %}
+          <hr>
+          <p class="small fw-semibold mb-2">Requisition / prescription</p>
+          <a href="{{ blood_request.document.url }}" target="_blank" rel="noopener">
+            <img src="{{ blood_request.document.url }}" class="img-fluid rounded border document-preview" alt="Requisition document">
+          </a>
+        {% endif %}
+
+        <div class="d-grid gap-2 mt-4">
+          <a href="tel:{{ blood_request.contact_phone }}" class="btn btn-blood"><i class="bi bi-telephone"></i> I can donate: call {{ blood_request.contact_name }}</a>
+        </div>
+
+        {% if is_owner %}
+          <hr>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'bloodrequests:edit' blood_request.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Edit</a>
+            <a href="{% url 'bloodrequests:delete' blood_request.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Delete</a>
+            {% if blood_request.is_open %}
+              <form method="post" action="{% url 'bloodrequests:set_status' blood_request.pk 'fulfilled' %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-success"><i class="bi bi-check2-circle"></i> Mark fulfilled</button>
+              </form>
+              <form method="post" action="{% url 'bloodrequests:set_status' blood_request.pk 'cancelled' %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-secondary">Cancel request</button>
+              </form>
+            {% else %}
+              <form method="post" action="{% url 'bloodrequests:set_status' blood_request.pk 'open' %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger">Re-open</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <h2 class="h5 mb-1"><i class="bi bi-people text-blood"></i> Matching donors near {{ blood_request.area.name }}</h2>
+    {% if blood_request.is_open %}
+      <p class="text-muted small">
+        Donors in {{ blood_request.area.district.name }} who can give to a {{ blood_request.blood_group }} patient and can donate today.
+        Same area first, exact group before compatible groups.
+      </p>
+      <div class="row g-3">
+        {% for donor in matching_donors %}
+          <div class="col-md-6">{% include "donors/_donor_card.html" with search_group=blood_request.blood_group %}</div>
+        {% empty %}
+          <div class="col-12">
+            <div class="alert alert-warning">
+              No eligible donors found in {{ blood_request.area.district.name }} yet.
+              Share this page on social media so more people see it.
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="alert alert-light border">This request is {{ blood_request.get_status_display|lower }}, so donor matching is turned off.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

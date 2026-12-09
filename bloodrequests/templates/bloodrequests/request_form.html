@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{% if is_new %}Request blood{% else %}Edit request{% endif %} · Blood Emergency Finder{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        {% if is_new %}
+          <h1 class="h4 mb-1"><i class="bi bi-megaphone text-blood"></i> Post a blood request</h1>
+          <p class="text-muted small mb-4">After posting, you'll see eligible donors of compatible groups near the hospital.</p>
+        {% else %}
+          <h1 class="h4 mb-4"><i class="bi bi-pencil text-blood"></i> Edit blood request</h1>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {% include "includes/form_fields.html" %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-blood">{% if is_new %}Post request{% else %}Save changes{% endif %}</button>
+            <a href="{% if blood_request %}{{ blood_request.get_absolute_url }}{% else %}{% url 'bloodrequests:list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

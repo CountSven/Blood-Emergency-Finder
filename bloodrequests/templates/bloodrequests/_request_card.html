@@ -1,0 +1,35 @@
+{% load blood_extras %}
+<div class="card request-card urgency-{{ blood_request.urgency }} h-100">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <div>
+        <h3 class="h6 mb-1">
+          <a href="{{ blood_request.get_absolute_url }}" class="text-decoration-none text-dark stretched-link">
+            {{ blood_request.bags_needed }} bag{{ blood_request.bags_needed|pluralize }} for {{ blood_request.patient_name }}
+          </a>
+        </h3>
+        <div class="small text-muted"><i class="bi bi-hospital"></i> {{ blood_request.hospital_name }}</div>
+        <div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ blood_request.area }}</div>
+      </div>
+      <span class="{{ blood_request.blood_group|group_badge }}">{{ blood_request.blood_group }}</span>
+    </div>
+    <div class="small">
+      <i class="bi bi-clock"></i> Needed by <strong>{{ blood_request.needed_by|date:"d M, h:i A" }}</strong>
+    </div>
+    <div class="mt-2">
+      {% if blood_request.is_open %}
+        {% if blood_request.urgency == "critical" %}
+          <span class="badge text-bg-danger">Critical</span>
+        {% elif blood_request.urgency == "urgent" %}
+          <span class="badge text-bg-warning">Urgent</span>
+        {% else %}
+          <span class="badge text-bg-primary">Planned</span>
+        {% endif %}
+        {% if blood_request.is_overdue %}<span class="badge text-bg-dark">Time passed</span>{% endif %}
+      {% else %}
+        <span class="badge text-bg-secondary">{{ blood_request.get_status_display }}</span>
+      {% endif %}
+      <span class="small text-muted ms-1">posted {{ blood_request.created_at|timesince }} ago</span>
+    </div>
+  </div>
+</div>
