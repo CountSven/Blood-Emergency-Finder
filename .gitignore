@@ -11,11 +11,6 @@ env/
 staticfiles/
 *.log
 
-# Local database and uploads stay out of Git.
-# (They ARE included in the submission zip, see README.)
-db.sqlite3
-media/
-
 # Editors / OS
 .vscode/
 .idea/
