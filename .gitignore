@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Django
+staticfiles/
+*.log
+
+# Local database and uploads stay out of Git.
+# (They ARE included in the submission zip, see README.)
+db.sqlite3
+media/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
