@@ -67,54 +67,6 @@ Optional: run the automated tests with `python manage.py test`.
 | Donation | donors | `donor` → Donor, `blood_request` → BloodRequest (optional) |
 | BloodRequest | bloodrequests | `created_by` → User, `area` → Area |
 
-## For the team: building the submission zip
-
-Do this once, on one computer, in a **fresh** virtual environment so the migrations match the Django
-version in `requirements.txt`:
-
-```bash
-python -m venv venv
-venv\Scripts\activate              # Windows  (macOS/Linux: source venv/bin/activate)
-pip install -r requirements.txt
-
-python manage.py makemigrations    # creates the migrations/0001_initial.py files
-python manage.py migrate           # creates db.sqlite3
-python manage.py seed_demo         # 64 districts, superuser, 40 donors with photos, sample requests
-python manage.py test              # optional check, should end with OK
-python manage.py runserver         # take the report screenshots now
-```
-
-Then zip the project folder **without** `venv/` and name it `Group2_BloodEmergencyFinder.zip`. It must contain
-`db.sqlite3`, `media/`, every app's `migrations/` folder, `templates/`, `static/`, `manage.py` and `requirements.txt`.
-
-`db.sqlite3` and `media/` are in `.gitignore` on purpose: GitHub gets the code (including the
-`migrations/` folders), the zip gets the code plus the data.
-
-## GitHub: commits from every member
-
-1. One member creates a **public** repository (e.g. `blood-emergency-finder`) and pushes the starting code:
-
-   ```bash
-   git init
-   git add .
-   git commit -m "Project setup: settings, base template, requirements"
-   git branch -M main
-   git remote add origin https://github.com/<username>/blood-emergency-finder.git
-   git push -u origin main
-   ```
-
-2. Add the other members (and the teacher) under **Settings → Collaborators**.
-3. Each member commits **their own part** with their own GitHub account. Suggested split:
-
-   | Member | Owns | Example commits |
-   |---|---|---|
-   | 1 | `bloodfinder/` settings, `core` (home, dashboard, base template, CSS, seed command) | "Add home page with donor search", "Add demo data command" |
-   | 2 | `locations` + `accounts` (models, area picker, admin, signup/login) | "Add District and Area models", "Add signup and login pages" |
-   | 3 | `donors` (models, search, CRUD, donation history, tests) | "Add donor search with compatibility", "Add donation history" |
-   | 4 | `bloodrequests` (models, CRUD, matching donors, tests) | "Add blood request CRUD", "Show matching donors on request page" |
-
-   Commit small and often (`git pull` → change → `git add` → `git commit` → `git push`).
-
 ## Project structure
 
 ```
