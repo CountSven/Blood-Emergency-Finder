@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load blood_extras %}
+{% block title %}{{ donor.full_name }} · Blood Emergency Finder{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'donors:list' %}">Donors</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ donor.full_name }}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm text-center">
+      <div class="card-body p-4">
+        {% if donor.photo %}
+          <img src="{{ donor.photo.url }}" class="avatar avatar-lg mb-3" alt="Photo of {{ donor.full_name }}">
+        {% else %}
+          <div class="avatar avatar-lg avatar-initial mx-auto mb-3">{{ donor.full_name|slice:":1"|upper }}</div>
+        {% endif %}
+        <h1 class="h4 mb-1">{{ donor.full_name }}</h1>
+        <p class="text-muted mb-3"><i class="bi bi-geo-alt"></i> {{ donor.area }}</p>
+        <span class="{{ donor.blood_group|group_badge }} badge-blood-lg">{{ donor.blood_group }}</span>
+
+        <div class="mt-4">
+          {% if user.is_authenticated %}
+            {% help_message None donor.blood_group as msg %}
+            <a href="tel:{{ donor.phone }}" class="btn btn-blood w-100 mb-2"><i class="bi bi-telephone"></i> Call {{ donor.phone }}</a>
+            <a href="{% whatsapp_url donor.phone msg %}" target="_blank" rel="noopener" class="btn btn-success w-100"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+          {% else %}
+            <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" class="btn btn-outline-secondary w-100"><i class="bi bi-lock"></i> Log in to see contact</a>
+          {% endif %}
+        </div>
+
+        {% if is_owner %}
+          <hr>
+          <div class="d-flex gap-2 justify-content-center">
+            <a href="{% url 'donors:edit' donor.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Edit</a>
+            <a href="{% url 'donors:delete' donor.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Delete</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">Donation status</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Can donate now?</dt>
+          <dd class="col-sm-7">
+            {% if donor.can_donate_now %}
+              <span class="badge text-bg-success">Yes</span>
+            {% elif not donor.is_available %}
+              <span class="badge text-bg-secondary">Not available right now</span>
+            {% else %}
+              <span class="badge text-bg-warning">Not yet</span>
+            {% endif %}
+          </dd>
+
+          <dt class="col-sm-5">Last donation</dt>
+          <dd class="col-sm-7">
+            {% if donor.last_donation_date %}
+              {{ donor.last_donation_date|date:"d M Y" }} ({{ donor.days_since_last_donation }} days ago)
+            {% else %}
+              Never / not recorded
+            {% endif %}
+          </dd>
+
+          <dt class="col-sm-5">Eligible to donate again</dt>
+          <dd class="col-sm-7">
+            {% if donor.next_eligible_date %}{{ donor.next_eligible_date|date:"d M Y" }}{% else %}Any time{% endif %}
+          </dd>
+
+          <dt class="col-sm-5">Gender</dt>
+          <dd class="col-sm-7">{{ donor.get_gender_display }}</dd>
+
+          <dt class="col-sm-5">Donor since</dt>
+          <dd class="col-sm-7">{{ donor.created_at|date:"M Y" }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Recent donations</div>
+      <ul class="list-group list-group-flush">
+        {% for donation in donations %}
+          <li class="list-group-item">
+            <strong>{{ donation.date|date:"d M Y" }}</strong> at {{ donation.hospital }}
+            {% if donation.blood_request %}
+              &middot; <a href="{{ donation.blood_request.get_absolute_url }}">for a request on this site</a>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted small">No donations logged on this site yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

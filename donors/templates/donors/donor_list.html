@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Find donors · Blood Emergency Finder{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0"><i class="bi bi-search text-blood"></i> Find blood donors</h1>
+  <a href="{% url 'donors:register' %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-heart-pulse"></i> Become a donor</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" novalidate>
+      <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label fw-semibold" for="{{ form.blood_group.id_for_label }}">{{ form.blood_group.label }}</label>
+          {{ form.blood_group }}
+          {% for e in form.blood_group.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold" for="{{ form.district.id_for_label }}">District</label>
+          {{ form.district }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold" for="{{ form.area.id_for_label }}">Area</label>
+          {{ form.area }}
+          {% for e in form.area.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-3">
+          <button type="submit" class="btn btn-blood w-100"><i class="bi bi-search"></i> Search</button>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-4 mt-3">
+        <div class="form-check">
+          {{ form.include_compatible }}
+          <label class="form-check-label" for="{{ form.include_compatible.id_for_label }}">{{ form.include_compatible.label }}</label>
+        </div>
+        <div class="form-check">
+          {{ form.eligible_only }}
+          <label class="form-check-label" for="{{ form.eligible_only.id_for_label }}">{{ form.eligible_only.label }}</label>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if searching %}
+  <p class="text-muted">
+    {% if search_group %}
+      Found <strong>{{ page_obj.paginator.count }}</strong> donor{{ page_obj.paginator.count|pluralize }} for <strong>{{ search_group }}</strong>.
+      Nearest and longest-rested donors are shown first.
+    {% else %}
+      Please fix the search form above.
+    {% endif %}
+  </p>
+{% else %}
+  <p class="text-muted">Showing all registered donors. Choose a blood group above to search.</p>
+{% endif %}
+
+<div class="row g-3">
+  {% for donor in page_obj %}
+    <div class="col-md-6 col-lg-4">{% include "donors/_donor_card.html" %}</div>
+  {% empty %}
+    <div class="col-12">
+      <div class="alert alert-warning">
+        No matching donors found. Try another area, include compatible groups, or
+        <a href="{% url 'bloodrequests:create' %}">post a blood request</a> so donors can find you.
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+{% include "includes/pagination.html" %}
+{% endblock %}

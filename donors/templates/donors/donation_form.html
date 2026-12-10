@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Add donation · Blood Emergency Finder{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-1"><i class="bi bi-calendar-heart text-blood"></i> Log a donation</h1>
+        <p class="text-muted small mb-4">Your last donation date updates automatically, so people only see you when you can donate again.</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "includes/form_fields.html" %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-blood">Save donation</button>
+            <a href="{% url 'core:dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

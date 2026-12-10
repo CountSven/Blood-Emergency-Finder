@@ -1,0 +1,53 @@
+{% load blood_extras %}
+<div class="card donor-card h-100">
+  <div class="card-body">
+    <div class="d-flex align-items-center gap-3 mb-3">
+      {% if donor.photo %}
+        <img src="{{ donor.photo.url }}" class="avatar" alt="Photo of {{ donor.full_name }}">
+      {% else %}
+        <div class="avatar avatar-initial">{{ donor.full_name|slice:":1"|upper }}</div>
+      {% endif %}
+      <div class="flex-grow-1">
+        <h3 class="h6 mb-1"><a href="{{ donor.get_absolute_url }}" class="text-decoration-none text-dark">{{ donor.full_name }}</a></h3>
+        <div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ donor.area }}</div>
+      </div>
+      <span class="{{ donor.blood_group|group_badge }}">{{ donor.blood_group }}</span>
+    </div>
+
+    <div class="small mb-2">
+      <i class="bi bi-calendar-heart text-blood"></i>
+      <strong>Last donation:</strong>
+      {% if donor.last_donation_date %}
+        {{ donor.last_donation_date|date:"d M Y" }}
+        <span class="text-muted">({{ donor.days_since_last_donation }} days ago)</span>
+      {% else %}
+        <span class="text-muted">Never / not recorded</span>
+      {% endif %}
+    </div>
+
+    <div class="mb-3">
+      {% if donor.can_donate_now %}
+        <span class="badge text-bg-success"><i class="bi bi-check-circle"></i> Can donate now</span>
+      {% elif not donor.is_available %}
+        <span class="badge text-bg-secondary">Not available right now</span>
+      {% else %}
+        <span class="badge text-bg-warning">Eligible from {{ donor.next_eligible_date|date:"d M Y" }}</span>
+      {% endif %}
+      {% if search_group and donor.blood_group != search_group %}
+        <span class="badge text-bg-light border">Compatible with {{ search_group }}</span>
+      {% endif %}
+    </div>
+
+    {% if user.is_authenticated %}
+      {% help_message blood_request search_group|default:donor.blood_group as msg %}
+      <div class="d-flex gap-2">
+        <a href="tel:{{ donor.phone }}" class="btn btn-sm btn-blood flex-fill"><i class="bi bi-telephone"></i> {{ donor.phone }}</a>
+        <a href="{% whatsapp_url donor.phone msg %}" target="_blank" rel="noopener" class="btn btn-sm btn-success" title="Message on WhatsApp"><i class="bi bi-whatsapp"></i></a>
+      </div>
+    {% else %}
+      <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-outline-secondary w-100">
+        <i class="bi bi-lock"></i> Log in to see phone number
+      </a>
+    {% endif %}
+  </div>
+</div>
