@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block content %}
+
+<section class="hero p-4 p-lg-5 mb-4 shadow">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-6">
+      <h1 class="display-6 fw-bold"><i class="bi bi-droplet-half"></i> Need blood urgently?</h1>
+      <p class="lead mb-4">
+        Find nearby donors of the right blood group in seconds and see when each one last donated,
+        so you only call people who can actually give blood today.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'bloodrequests:create' %}" class="btn btn-light text-danger fw-semibold">
+          <i class="bi bi-megaphone"></i> Post a blood request
+        </a>
+        <a href="{% url 'donors:register' %}" class="btn btn-outline-light">
+          <i class="bi bi-heart-pulse"></i> Become a donor
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card shadow">
+        <div class="card-body p-4 text-dark">
+          <h2 class="h5 mb-3"><i class="bi bi-search text-blood"></i> Find donors near you</h2>
+          <form method="get" action="{% url 'donors:list' %}">
+            <div class="row g-2">
+              <div class="col-sm-6">
+                <label class="form-label small fw-semibold" for="{{ search_form.blood_group.id_for_label }}">Blood group</label>
+                {{ search_form.blood_group }}
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label small fw-semibold" for="{{ search_form.district.id_for_label }}">District</label>
+                {{ search_form.district }}
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold" for="{{ search_form.area.id_for_label }}">Area (optional)</label>
+                {{ search_form.area }}
+              </div>
+            </div>
+            <input type="hidden" name="include_compatible" value="on">
+            <input type="hidden" name="eligible_only" value="on">
+            <button type="submit" class="btn btn-blood w-100 mt-3"><i class="bi bi-search"></i> Search donors</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="row g-3 mb-5">
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm h-100"><div class="card-body">
+      <div class="stat-number">{{ stats.donors|intcomma }}</div>
+      <div class="text-muted small">Registered donors</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm h-100"><div class="card-body">
+      <div class="stat-number">{{ stats.ready_donors|intcomma }}</div>
+      <div class="text-muted small">Can donate today</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm h-100"><div class="card-body">
+      <div class="stat-number">{{ stats.open_requests|intcomma }}</div>
+      <div class="text-muted small">Open blood requests</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card shadow-sm h-100"><div class="card-body">
+      <div class="stat-number">{{ stats.donations|intcomma }}</div>
+      <div class="text-muted small">Donations logged</div>
+    </div></div>
+  </div>
+</section>
+
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Urgent requests right now</h2>
+    <a href="{% url 'bloodrequests:list' %}" class="btn btn-sm btn-outline-danger">See all requests</a>
+  </div>
+  <div class="row g-3">
+    {% for blood_request in latest_requests %}
+      <div class="col-md-6 col-lg-4">{% include "bloodrequests/_request_card.html" %}</div>
+    {% empty %}
+      <div class="col-12"><div class="alert alert-light border">No open requests at the moment.</div></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="row g-4 text-center">
+  <div class="col-md-4">
+    <i class="bi bi-1-circle-fill display-6 text-blood"></i>
+    <h3 class="h6 mt-2">Search by blood group</h3>
+    <p class="small text-muted">Compatible groups are included, e.g. an A+ patient can also receive O- blood.</p>
+  </div>
+  <div class="col-md-4">
+    <i class="bi bi-2-circle-fill display-6 text-blood"></i>
+    <h3 class="h6 mt-2">Nearest donors first</h3>
+    <p class="small text-muted">Donors in the same area come first, then the rest of the district.</p>
+  </div>
+  <div class="col-md-4">
+    <i class="bi bi-3-circle-fill display-6 text-blood"></i>
+    <h3 class="h6 mt-2">Only people who can donate</h3>
+    <p class="small text-muted">The last donation date shows who has waited long enough to donate again.</p>
+  </div>
+</section>
+{% endblock %}
